@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* Copyright 2019,2021-2025 Hewlett Packard Enterprise Development LP. All rights reserved. */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP. All rights reserved. */
 
 #ifndef SBL_SBM_H
 #define SBL_SBM_H
@@ -70,4 +70,4 @@ inline int sbl_sbm_get_serdes_op_flags(struct sbl_inst *sbl)
 {
 	return sbl->iattr.serdes_op_flags;
 }
-#endif // SBL_SBM_H
+#endif /* SBL_SBM_H */

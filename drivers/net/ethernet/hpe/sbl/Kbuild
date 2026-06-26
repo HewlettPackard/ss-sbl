@@ -47,6 +47,7 @@ $(SBL_NAME)-m += sbl_pml_pcs.o \
 
 ccflags-y +=	-I$(M)
 ccflags-y +=	-I$(M)/../../../../../include
+ccflags-y +=    -I$(M)/../../../../../include/uapi
 
 ifeq ($(PLATFORM_CASSINI_HW),1)
 ccflags-y +=	-I$(M)/nic

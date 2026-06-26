@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
 
-/* Copyright 2019, 2022, 2024-2025 Hewlett Packard Enterprise Development LP */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP */
 
+#include <linux/types.h>
 
 #ifndef _SBL_UAPI_BASE_LINK_SERDES_H_
 #define _SBL_UAPI_BASE_LINK_SERDES_H_
@@ -31,14 +32,14 @@
 #define SBL_CTLE_HF_MAX_MIN      15
 #define SBL_CTLE_HF_MAX_MAX      15
 #define SBL_CTLE_LF_MIN_MIN      0
-#define SBL_CTLE_LF_MIN_MAX      3  //relaxed
-#define SBL_CTLE_LF_MAX_MIN      10 //relaxed
+#define SBL_CTLE_LF_MIN_MAX      3  /* relaxed */
+#define SBL_CTLE_LF_MAX_MIN      10 /* relaxed */
 #define SBL_CTLE_LF_MAX_MAX      15
 
-#define SBL_FFE_PRE2_MIN	 -10 //relaxed
-#define SBL_FFE_PRE2_MAX	 3  //relaxed to 3 for BJ_100G
+#define SBL_FFE_PRE2_MIN	 -10 /* relaxed */
+#define SBL_FFE_PRE2_MAX	 3  /* relaxed to 3 for BJ_100G */
 #define SBL_FFE_PRE1_MIN	 0
-#define SBL_FFE_PRE1_MAX	 11  //relaxed
+#define SBL_FFE_PRE1_MAX	 11  /* relaxed */
 #define SBL_FFE_POST1_MIN	 -3
 #define SBL_FFE_POST1_MAX	 8
 #define SBL_FFE_BFLF_MIN	 0
@@ -68,28 +69,28 @@
 #define SBL_DFE_GT1_MAX		 255
 #define SBL_DFE_GT2_MIN		 255
 #define SBL_DFE_GT2_MAX		 255
-#define SBL_DFE_G2_MIN		 -31 //relaxed
-#define SBL_DFE_G2_MAX		 15  //relaxed
-#define SBL_DFE_G3_MIN		 -9  //relaxed
+#define SBL_DFE_G2_MIN		 -31 /* relaxed */
+#define SBL_DFE_G2_MAX		 15  /* relaxed */
+#define SBL_DFE_G3_MIN		 -9  /* relaxed */
 #define SBL_DFE_G3_MAX		 14
-#define SBL_DFE_G4_MIN		 -6  //relaxed
-#define SBL_DFE_G4_MAX		 8   //relaxed
-#define SBL_DFE_G5_MIN		 -4  //relaxed
-#define SBL_DFE_G5_MAX		 12  //relaxed
-#define SBL_DFE_G6_MIN		 -4  //relaxed
-#define SBL_DFE_G6_MAX		 6   //relaxed
-#define SBL_DFE_G7_MIN		 -4  //relaxed
-#define SBL_DFE_G7_MAX		 6   //relaxed
+#define SBL_DFE_G4_MIN		 -6  /* relaxed */
+#define SBL_DFE_G4_MAX		 8   /* relaxed */
+#define SBL_DFE_G5_MIN		 -4  /* relaxed */
+#define SBL_DFE_G5_MAX		 12  /* relaxed */
+#define SBL_DFE_G6_MIN		 -4  /* relaxed */
+#define SBL_DFE_G6_MAX		 6   /* relaxed */
+#define SBL_DFE_G7_MIN		 -4  /* relaxed */
+#define SBL_DFE_G7_MAX		 6   /* relaxed */
 #define SBL_DFE_G8_MIN		 -5
-#define SBL_DFE_G8_MAX		 7   //relaxed
-#define SBL_DFE_G9_MIN		 -4  //constrained
+#define SBL_DFE_G8_MAX		 7   /* relaxed */
+#define SBL_DFE_G9_MIN		 -4  /* constrained */
 #define SBL_DFE_G9_MAX		 6
 #define SBL_DFE_G10_MIN		 -7
 #define SBL_DFE_G10_MAX		 5
-#define SBL_DFE_G11_MIN		 -4  //relaxed
-#define SBL_DFE_G11_MAX		 4   //relaxed
-#define SBL_DFE_G12_MIN		 -3  //relaxed
-#define SBL_DFE_G12_MAX		 4   //relaxed
+#define SBL_DFE_G11_MIN		 -4  /* relaxed */
+#define SBL_DFE_G11_MAX		 4   /* relaxed */
+#define SBL_DFE_G12_MIN		 -3  /* relaxed */
+#define SBL_DFE_G12_MAX		 4   /* relaxed */
 #define SBL_DFE_G13_MIN		 0
 #define SBL_DFE_G13_MAX		 0
 

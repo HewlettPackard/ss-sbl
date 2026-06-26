@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/* Copyright 2019-2025 Hewlett Packard Enterprise Development LP */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP */
 
 #include <linux/types.h>
 #include <linux/kernel.h>
@@ -10,7 +10,7 @@
 #include <linux/hpe/sbl/sbl.h>
 #include <linux/hpe/sbl/sbl_an.h>
 #include <linux/hpe/sbl/sbl_fec.h>
-#include <linux/hpe/sbl/sbl_kconfig.h>
+#include <uapi/ethernet/sbl_platform_config.h>
 
 #include <sbl/sbl_pml.h>
 
@@ -1136,7 +1136,7 @@ EXPORT_SYMBOL(sbl_base_link_get_status);
 char *sbl_base_link_state_str(struct sbl_inst *sbl, int port_num, char *buf, int len)
 {
 	char pcs_buf[SBL_PCS_STATE_STR_LEN];
-	u8 not_idle_map;  // not signalling electrical idle
+	u8 not_idle_map;  /* not signalling electrical idle */
 	u8 good_eyes_map;
 	u8 active_map;
 

@@ -6,7 +6,7 @@
 #include <linux/device.h>
 
 #include <linux/hpe/sbl/sbl.h>
-#include <linux/hpe/sbl/sbl_kconfig.h>
+#include <uapi/ethernet/sbl_platform_config.h>
 #include <linux/hpe/sbl/sbl_test.h>
 
 #include <uapi/ethernet/sbl_serdes_defaults.h>

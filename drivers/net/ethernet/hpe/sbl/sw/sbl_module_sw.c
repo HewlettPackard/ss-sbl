@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/* Copyright 2019-2025 Hewlett Packard Enterprise Development LP */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP */
 
 #include <linux/module.h>
 #include <linux/init.h>
@@ -11,7 +11,7 @@
 #include <linux/version.h>
 #include <linux/of.h>
 
-#include <linux/hpe/sbl/sbl_kconfig.h>
+#include <uapi/ethernet/sbl_platform_config.h>
 #include <linux/hpe/sbl/sbl.h>
 
 #include "sbl_internal.h"
@@ -235,7 +235,7 @@ static int __init sbl_init(void)
 {
 	int err;
 
-	pr_info("%s : v" SBL_VERSION_STR " loading (" CONFIG_SBL_BUILD_NAME " build)\n", module_name(THIS_MODULE));
+	pr_info("%s : v" SBL_VERSION_STR " loading (" SBL_BUILD_NAME " build)\n", module_name(THIS_MODULE));
 
 	/* create a device */
 	err = alloc_chrdev_region(&sbl_devt, 0, 1, DEVICE_NAME);

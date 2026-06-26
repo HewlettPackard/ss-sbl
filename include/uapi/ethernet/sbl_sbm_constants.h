@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
-/* Copyright 2019-2020,2022-2023,2025 Hewlett Packard Enterprise Development LP. All rights reserved. */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP. All rights reserved. */
 
 #ifndef _SBL_SBM_CONSTANTS_H_
 #define _SBL_SBM_CONSTANTS_H_
@@ -48,7 +48,7 @@
 #define SBUS_RC_CMD_ISSUE_DONE           6
 #define SBUS_RC_MODE_CHANGE_COMPLETE     7
 
-// Rosetta
+/* Rosetta */
 #define SBUS_RING0_CORE_PLL              0x1
 #define SBUS_RING0_PCIE_PLL              0x2
 #define SBUS_RING0_PCIE_SERDES_SPICO     0x3
@@ -68,7 +68,7 @@
 #define SBUS_RING1_SBM1                  0x83
 #define SBUS_RING1_SBM1_SPICO            0x84
 
-// Cassini
+/* Cassini */
 #define SBUS_RINGX_PCIE_PLL0                0x1
 #define SBUS_RINGX_PCIE_PLL1                0x2
 #define SBUS_RINGX_PCIE_PLL2                0x3
@@ -87,7 +87,7 @@
 #define SBUS_RINGX_PCIE_SERDES_SPICO_LSB    0x0
 #define SBUS_RINGX_PCIE_SERDES_PCS_LSB      0x1
 
-// Broadcast
+/* Broadcast */
 #define SBUS_BCAST_PCIE_SERDES_SPICO     0xff
 #define SBUS_BCAST_PCIE_SERDES_PCS       0xf7
 #define SBUS_BCAST_CM4_SERDES_SPICO      0xee
@@ -97,7 +97,7 @@
 #define SBUS_BCAST_PMRO                  0xf5
 #define SBUS_BCAST_THERMVOLT             0xef
 
-// SBus receiver interface
+/* SBus receiver interface */
 #define SPICO_SBR_ADDR_SRAM_BIST           0x0
 #define SPICO_SBR_ADDR_CTL                 0x1
 #define SPICO_SBR_ADDR_DMEM_IN             0x2
@@ -126,7 +126,7 @@
 #define SPICO_SBR_ADDR_UNNAMED_4           0x1b
 #define SPICO_SBR_ADDR_IP_IDCODE           0xff
 
-// SBus Controller receiver memory
+/* SBus Controller receiver memory */
 #define SBM_CRM_ADDR_CISM0             0x0
 #define SBM_CRM_ADDR_CISM1             0x1
 #define SBM_CRM_ADDR_LAST_ADDR         0x2
@@ -182,12 +182,12 @@
 #define SPICO_SERDES_ADDR_BCAST              0xfd
 #define SPICO_SERDES_ADDR_IP_IDCODE          0xff
 
-// See Spico_Firmware_2002.pdf
-// #define SPICO_INT_SBMC_REV_ID            0x00
-// #define SPICO_INT_SBMC_BUILD_ID          0x01
-// #define SPICO_INT_SBMC_GET_PMRO_DATA     0x02
-// #define SPICO_INT_SBMC_GET_TEMP_DATA     0x03
-// #define SPICO_INT_SBMC_GET_VOLT_DATA     0x04
+/* See Spico_Firmware_2002.pdf */
+/* #define SPICO_INT_SBMC_REV_ID            0x00 */
+/* #define SPICO_INT_SBMC_BUILD_ID          0x01 */
+/* #define SPICO_INT_SBMC_GET_PMRO_DATA     0x02 */
+/* #define SPICO_INT_SBMC_GET_TEMP_DATA     0x03 */
+/* #define SPICO_INT_SBMC_GET_VOLT_DATA     0x04 */
 
 #define SPICO_INT_SBMS_REV_ID            0x00
 #define SPICO_INT_SBMS_BUILD_ID          0x01
@@ -286,7 +286,7 @@
 #define SPICO_SBR_DATA_BE_01               0x80000000
 #define SPICO_SBR_DATA_BE_0                0x40000000
 
-// From apd16_IO_databook.pdf
+/* From apd16_IO_databook.pdf */
 #define SBUS_SENSOR_ADDR_RESET_START                     0
 #define SBUS_SENSOR_ADDR_SENSOR_CLK_DIVIDE               1
 #define SBUS_SENSOR_ADDR_REMOTE_SENSOR_MODE              3

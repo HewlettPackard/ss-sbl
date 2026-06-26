@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/* Copyright 2025 Hewlett Packard Enterprise Development LP. All Rights Reserved. */
+/* Copyright 2025-2026 Hewlett Packard Enterprise Development LP. All Rights Reserved. */
 
 #include <linux/kernel.h>
 #include <linux/device.h>
@@ -805,7 +805,7 @@ int sbl_sbus_op_aux(void *inst, u32 sbus_addr, u8 reg_addr,
 		*result = 0;
 		return 0;
 	}
-	// Safety check
+	/* Safety check */
 	if (!mutex_is_locked(SBUS_RING_MTX(sbl, sbus_ring))) {
 		sbus_msg(sbl, sbus_addr, sbus_data, reg_addr, command,
 			 0, result_code, overrun, sbus_op_timeout_ms,
@@ -813,7 +813,7 @@ int sbl_sbus_op_aux(void *inst, u32 sbus_addr, u8 reg_addr,
 		WARN(1, "%s: Unlocked SBUS ring %d!", __func__, sbus_ring);
 	}
 
-	// Perform SBus operation
+	/* Perform SBus operation */
 	while (retry_cnt++ < retry_limit) {
 		err = sbl_sbm_sbus_op(accessor, sbus_ring, sbus_data,
 					     reg_addr, rx_addr, command, result,
@@ -839,7 +839,7 @@ int sbl_sbus_op_aux(void *inst, u32 sbus_addr, u8 reg_addr,
 		}
 	}
 
-	// Validate results
+	/* Validate results */
 	if (err || overrun) {
 		SBL_WARN(sbl->dev, "roshms_sbus_op failed!");
 		return -EIO;
@@ -910,7 +910,7 @@ int sbl_sbm_spico_int(void *inst, u32 sbus_addr, int code, int data,
 		*result = 0;
 		return 0;
 	}
-	// Safety check
+	/* Safety check */
 	if (!mutex_is_locked(SBUS_RING_MTX(sbl, sbus_ring))) {
 		SBL_WARN(sbl->dev, "%s: Unlocked SBUS ring %d!", __func__, sbus_ring);
 		WARN(1, "sbl_sbus_op_aux: Unlocked SBUS ring %d!", sbus_ring);
@@ -918,7 +918,7 @@ int sbl_sbm_spico_int(void *inst, u32 sbus_addr, int code, int data,
 
 	spico_interrupt_to_string(sbus_addr, code, intr_str);
 
-	// Inject the interrupt via SBus writes
+	/* Inject the interrupt via SBus writes */
 	intr_in = ((data & SBMS_INTERRUPT_DATA_MASK)<<SBMS_INTERRUPT_DATA_OFFSET) |
 		((code & SBMS_INTERRUPT_CODE_MASK)<<SBMS_INTERRUPT_CODE_OFFSET);
 
@@ -940,7 +940,7 @@ int sbl_sbm_spico_int(void *inst, u32 sbus_addr, int code, int data,
 	if (err)
 		return err;
 
-	// Poll for interrupt completion
+	/* Poll for interrupt completion */
 	last_jiffy = jiffies+msecs_to_jiffies(1000*sbus_int_timeout);
 	do {
 		err = sbl_sbus_rd(sbl, sbus_addr, SPICO_SBR_ADDR_DMEM_OUT,
@@ -948,7 +948,7 @@ int sbl_sbm_spico_int(void *inst, u32 sbus_addr, int code, int data,
 		if (err)
 			return err;
 
-		// Check in progress bit
+		/* Check in progress bit */
 		if ((intr_out & SBMS_INTERRUPT_IN_PROGRESSS_MASK) == 0)
 			break;
 
@@ -961,7 +961,7 @@ int sbl_sbm_spico_int(void *inst, u32 sbus_addr, int code, int data,
 		return -ETIME;
 	}
 
-	// Reread to ensure result is valid
+	/* Reread to ensure result is valid */
 	err = sbl_sbus_rd(sbl, sbus_addr, SPICO_SBR_ADDR_DMEM_OUT,
 			       &intr_out);
 	if (err) {
@@ -971,7 +971,7 @@ int sbl_sbm_spico_int(void *inst, u32 sbus_addr, int code, int data,
 		return err;
 	}
 
-	// Extract interrupt result
+	/* Extract interrupt result */
 	if ((intr_out & SBMS_INTERRUPT_STATUS_MASK) == 1) {
 		*result = (intr_out & SBMS_INTERRUPT_DATA_MASK) >>
 			SBMS_INTERRUPT_DATA_OFFSET;
@@ -1081,9 +1081,9 @@ int sbl_serdes_spico_int(void *inst, u32 port_num, u32 serdes,
 		*p_result = code;
 		return 0;
 	}
-	// Make a fake SerDes sbus_addr so spico_interrupt_to_string gives us the
-	//  right debug string. This function is only called for CM4 SerDes, so this
-	//  will always give the correct string.
+	/* Make a fake SerDes sbus_addr so spico_interrupt_to_string gives us the
+	   right debug string. This function is only called for CM4 SerDes, so this
+	   will always give the correct string. */
 	sbl_sbus_addr_get(&sbus_addr);
 	spico_interrupt_to_string(sbus_addr, code, intr_str);
 

@@ -84,7 +84,7 @@ sbus_addr_to_string(u32 sbus_addr, char *data_str)
 	u8 ring     = SBUS_RING(sbus_addr);
 	u16 rx_addr = SBUS_RX_ADDR(sbus_addr);
 
-	// Valid for any sbus master
+	/* Valid for any sbus master */
 	if (rx_addr == SBUS_BCAST_PCIE_SERDES_SPICO) {
 		sprintf(data_str, "PCIE_SERDES_SPICO(BROADCAST)");
 	} else if (rx_addr == SBUS_BCAST_PCIE_SERDES_PCS) {
@@ -101,7 +101,7 @@ sbus_addr_to_string(u32 sbus_addr, char *data_str)
 		sprintf(data_str, "PMRO(BROADCAST)");
 	} else if (rx_addr == SBUS_BCAST_THERMVOLT) {
 		sprintf(data_str, "THERMVOLT(BROADCAST)");
-    // Valid for Cassini - rings 0 and 1 are the same
+	/* Valid for Cassini - rings 0 and 1 are the same */
 	} else if (ring == 0 || ring == 1) {
 		if (rx_addr == SBUS_RINGX_PCIE_PLL0)
 			sprintf(data_str, "PCIE_PLL0");

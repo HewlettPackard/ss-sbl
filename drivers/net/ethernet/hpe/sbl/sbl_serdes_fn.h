@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 
-/* Copyright 2019-2022, 2025 Hewlett Packard Enterprise Development LP */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP */
 #ifndef SBL_SERDES_FN_H
 #define SBL_SERDES_FN_H
 
@@ -151,4 +151,4 @@ int sbl_reset_serdes_plls(struct sbl_inst *sbl, int port_num);
 /* Log port eye heights */
 void sbl_log_port_eye_heights(struct sbl_inst *sbl, int port_num);
 
-#endif // SBL_SERDES_FN_H
+#endif /* SBL_SERDES_FN_H */

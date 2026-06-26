@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* Copyright 2025 Hewlett Packard Enterprise Development LP. All rights reserved. */
+/* Copyright 2025-2026 Hewlett Packard Enterprise Development LP. All rights reserved. */
 
 #ifndef SBL_SBM_SERDES_H
 #define SBL_SBM_SERDES_H
@@ -149,4 +149,4 @@ void sbl_sbus_addr_get(u32 *sbus_addr);
 bool is_pcie_serdes_pcs_addr(u32 sbus_addr);
 void sbus_addr_to_string(u32 sbus_addr, char *data_str);
 
-#endif // SBL_SBM_SERDES_H
+#endif /* SBL_SBM_SERDES_H */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/* Copyright 2019-2025 Hewlett Packard Enterprise Development LP */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP */
 
 #include <linux/kernel.h>
 #include <linux/device.h>
@@ -8,7 +8,7 @@
 #include <linux/slab.h>
 
 #include <linux/hpe/sbl/sbl.h>
-#include <linux/hpe/sbl/sbl_kconfig.h>
+#include <uapi/ethernet/sbl_platform_config.h>
 #include <linux/hpe/sbl/sbl_test.h>
 
 #include <sbl/sbl_pml.h>
@@ -120,14 +120,14 @@ void sbl_serdes_get_fw_vers(struct sbl_inst *sbl, int port_num, int serdes,
 	if (sbl_serdes_spico_int(sbl, port_num, serdes, SPICO_INT_CM4_REV_ID,
 				SPICO_INT_DATA_NONE, (uint16_t *)fw_rev,
 				SPICO_INT_RETURN_RESULT)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		dev_dbg(sbl->dev, "p%ds%d: Failed to read firmware rev!", port_num, serdes);
 		*fw_rev = 0x0;
 	}
 	if (sbl_serdes_spico_int(sbl, port_num, serdes, SPICO_INT_CM4_BUILD_ID,
 				SPICO_INT_DATA_NONE, (uint16_t *)fw_build,
 				SPICO_INT_RETURN_RESULT)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		dev_dbg(sbl->dev, "p%ds%d: Failed to read firmware build!", port_num, serdes);
 		*fw_build = 0x0;
 	}
@@ -218,8 +218,8 @@ static bool tx_serdes_required_for_link_mode(struct sbl_inst *sbl, int port_num,
 {
 	u8 serdes_mask = get_serdes_tx_mask(sbl, port_num);
 
-	// Enable physical lane 0 - this has the clock for all serdes and is
-	//  always required.
+	/* Enable physical lane 0 - this has the clock for all serdes and is
+	   always required. */
 	if ((serdes == 0) || (serdes_mask & (1<<serdes)))
 		return true;
 	else
@@ -271,22 +271,22 @@ static int sbl_get_serdes_config_values(struct sbl_inst *sbl, int port_num,
 
 		if ((sc->port_mask & (1ULL << port_num)) &&
 		    (sc->serdes_mask & (1ULL << serdes)) &&
-		    // Ensure no bits are set in hash that are not set
-		    //  in tp_state_match for all bits included in the mask
+		    /* Ensure no bits are set in hash that are not set
+		       in tp_state_match for all bits included in the mask */
 		    (((sc->tp_state_mask0 & hash0) &
 		      ~(sc->tp_state_mask0 & sc->tp_state_match0)) == 0) &&
 		    (((sc->tp_state_mask1 & hash1) &
 		      ~(sc->tp_state_mask1 & sc->tp_state_match1)) == 0)) {
-			// This is A match, but there may be >1. We want to
-			//  choose the match that's most specific to this
-			//  config. To determine this, we choose a match which:
-			//  * [1] Has the least number of bits set in its
-			//        port_mask
-			//  * [2] If tie, has the least number of bits set in
-			//        its serdes_mask
-			//  * [3] If tie, has the most number bits set it its
-			//         tp_state_mask0 and tp_state_mask1.
-			//  * [4] If tie, pick the one with the lowest index
+			/* This is A match, but there may be >1. We want to
+			   choose the match that's most specific to this
+			   config. To determine this, we choose a match which:
+			   * [1] Has the least number of bits set in its
+			   port_mask
+			   * [2] If tie, has the least number of bits set in
+			    its serdes_mask
+			   * [3] If tie, has the most number bits set it its
+			    tp_state_mask0 and tp_state_mask1.
+			   * [4] If tie, pick the one with the lowest index */
 			sbl_dev_dbg(sbl->dev,
 				"p%d: get values: hash0 0x%llx hash1 0x%llx matched 0x%llx 0x%llx, tag %d\n",
 				port_num, hash0, hash1, sc->tp_state_match0, sc->tp_state_match1, sc->tag);
@@ -296,15 +296,15 @@ static int sbl_get_serdes_config_values(struct sbl_inst *sbl, int port_num,
 			num_mask_bits	= sbl_num_bits_set(sc->tp_state_mask0);
 			num_mask_bits  += sbl_num_bits_set(sc->tp_state_mask1);
 			if (num_ports_bits < least_port_bits) {
-				// [1]
+				/* [1] */
 				curr_best = true;
 			} else if (num_ports_bits == least_port_bits) {
 				if (num_serdes_bits < least_serdes_bits) {
-					// [2]
+					/* [2] */
 					curr_best = true;
 				} else if (num_serdes_bits == least_serdes_bits) {
 					if (num_mask_bits > most_mask_bits) {
-						// [3]
+						/* [3] */
 						curr_best = true;
 					}
 				}
@@ -345,7 +345,7 @@ static bool sbl_is_retune(struct sbl_inst *sbl, int port_num)
 	if (link->mattr.media == SBL_LINK_MEDIA_OPTICAL)
 		return false;
 
-	// Check tuning params are for this target configuration
+	/* Check tuning params are for this target configuration */
 	tp_state_hash0 = sbl_get_tp_hash0(sbl, port_num);
 	tp_state_hash1 = sbl_get_tp_hash1(sbl, port_num);
 	if ((sbl->link[port_num].tuning_params.tp_state_hash0 != tp_state_hash0) ||
@@ -357,7 +357,7 @@ static bool sbl_is_retune(struct sbl_inst *sbl, int port_num)
 		return false;
 	}
 
-	// Check that we actually have tuning params to apply
+	/* Check that we actually have tuning params to apply */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (!(rx_serdes_required_for_link_mode(sbl, port_num, serdes) ||
 		      tx_serdes_required_for_link_mode(sbl, port_num, serdes)))
@@ -380,8 +380,8 @@ static bool sbl_is_retune(struct sbl_inst *sbl, int port_num)
 				return true;
 			}
 		}
-		// Could continue on to check vernier, etc., but if all the above are 0,
-		//  we've got other problems.
+		/* Could continue on to check vernier, etc., but if all the above are 0,
+		    we've got other problems. */
 	}
 
 	sbl_dev_warn(sbl->dev, "p%d: Saved tuning parameters but all 0-forcing retune", port_num);
@@ -434,18 +434,18 @@ void sbl_sbm_get_fw_vers(struct sbl_inst *sbl, int sbus_ring, uint *fw_rev, uint
 {
 	uint sbus_addr = SBUS_ADDR(sbus_ring, SBUS_BCAST_SBM_SPICO);
 
-	// SBUS Critical Section
+	/* SBUS Critical Section */
 	mutex_lock(&sbl->sbus_ring_mtx[sbus_ring]);
 
 	if (sbl_sbm_spico_int(sbl, sbus_addr, SPICO_INT_SBMS_REV_ID,
 				SPICO_INT_DATA_NONE, fw_rev)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		dev_dbg(sbl->dev, "sbm%d: Failed to read firmware rev from 0x%x", sbus_ring, sbus_addr);
 		*fw_rev = 0x0;
 	}
 	if (sbl_sbm_spico_int(sbl, sbus_addr, SPICO_INT_SBMS_BUILD_ID,
 				SPICO_INT_DATA_NONE, fw_build)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		dev_dbg(sbl->dev, "sbm%d: Failed to read firmware build from 0x%x", sbus_ring, sbus_addr);
 		*fw_build = 0x0;
 	}
@@ -489,7 +489,7 @@ int sbl_sbm_firmware_flash_ring(struct sbl_inst *sbl, int first_ring,
 		return err;
 	}
 
-	// Check SBus Master firmware versions
+	/* Check SBus Master firmware versions */
 	for (sbus_ring = first_ring; sbus_ring <= last_ring; ++sbus_ring) {
 		flash_needed = false;
 		if (sbl_validate_sbm_fw_vers(sbl, sbus_ring, fw_rev,
@@ -646,7 +646,7 @@ int sbl_serdes_firmware_flash_safe(struct sbl_inst *sbl, int port_num,
 			sbl_dev_dbg(sbl->dev,
 			    "%s: Sbus contention detected, sbus_ring_mtx[%d] locked", __func__, sbus_ring);
 
-		// SBUS Critical Section
+		/* SBUS Critical Section */
 		mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 
 		/* First, dump the SBM FW info for debug */
@@ -776,7 +776,7 @@ int sbl_serdes_firmware_flash(struct sbl_inst *sbl, int port_num, bool force)
 			goto out;
 		}
 
-		// Check SerDes firmware versions
+		/* Check SerDes firmware versions */
 		flash_needed = false;
 		if (port_num == SBL_ALL_PORTS) {
 			first_port = 0;
@@ -827,7 +827,7 @@ int sbl_serdes_firmware_flash(struct sbl_inst *sbl, int port_num, bool force)
 				sbl_dev_dbg(sbl->dev, "p%d SerDes firmware flashed successfully.", port_num);
 		}
 	} else {
-		// Serdes firmware reload skipped as the firmware validation succeeded
+		/* Serdes firmware reload skipped as the firmware validation succeeded */
 		for (port = first_port; port <= last_port; ++port)
 			sbl_link_counters_incr(sbl, port, serdes_fw_reload_skip);
 	}
@@ -855,18 +855,18 @@ int sbl_validate_sbm_fw_vers(struct sbl_inst *sbl, u32 sbus_ring,
 		   "sbus_addr: 0x%x, desired rev: 0x%x, desired build: 0x%x",
 		   sbus_ring, fw_rev, fw_build);
 
-	// SBUS Critical Section
+	/* SBUS Critical Section */
 	mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 
 	if (sbl_sbm_spico_int(sbl, sbus_addr, SPICO_INT_SBMS_REV_ID,
 			      SPICO_INT_DATA_NONE, &curr_fw_rev)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		sbl_dev_warn(sbl->dev, "r%d: Failed to read SBM firmware rev from 0x%x",
 			 sbus_ring, sbus_addr);
 	}
 	if (sbl_sbm_spico_int(sbl, sbus_addr, SPICO_INT_SBMS_BUILD_ID,
 			      SPICO_INT_DATA_NONE, &curr_fw_build)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		sbl_dev_warn(sbl->dev, "r%d: Failed to read SBM firmware build from 0x%x",
 			 sbus_ring, sbus_addr);
 	}
@@ -923,14 +923,14 @@ int sbl_validate_serdes_fw_vers(struct sbl_inst *sbl, int port_num, int serdes,
 	if (sbl_serdes_spico_int(sbl, port_num, serdes, SPICO_INT_CM4_REV_ID,
 				 SPICO_INT_DATA_NONE, &curr_fw_rev,
 				 SPICO_INT_RETURN_RESULT)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		sbl_dev_dbg(sbl->dev, "p%ds%d: Failed to read firmware rev!",
 			port_num, serdes);
 	}
 	if (sbl_serdes_spico_int(sbl, port_num, serdes, SPICO_INT_CM4_BUILD_ID,
 				 SPICO_INT_DATA_NONE, &curr_fw_build,
 				 SPICO_INT_RETURN_RESULT)) {
-		// Failure expected when Spico is in reset
+		/* Failure expected when Spico is in reset */
 		sbl_dev_dbg(sbl->dev, "p%ds%d: Failed to read firmware build!",
 			port_num, serdes);
 	}
@@ -953,7 +953,7 @@ int sbl_validate_serdes_fw_vers(struct sbl_inst *sbl, int port_num, int serdes,
 	return -1;
 }
 
-// does the CRC check
+/* does the CRC check */
 int sbl_sbm_firm_upload(struct sbl_inst *sbl, int sbus_ring,
 			size_t fw_size, const u8 *fw_data)
 {
@@ -963,7 +963,7 @@ int sbl_sbm_firm_upload(struct sbl_inst *sbl, int sbus_ring,
 	if (!sbl->is_hw)
 		return 0;
 
-	// SBUS Critical Section
+	/* SBUS Critical Section */
 	mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 
 	sbus_addr = SBUS_ADDR(sbus_ring, SBUS_BCAST_SBM_SPICO);
@@ -1056,7 +1056,7 @@ int sbl_sbm_firm_upload(struct sbl_inst *sbl, int sbus_ring,
 		err = -EBADE;
 	}
 
-	// Increment sbus master fw reload counter
+	/* Increment sbus master fw reload counter */
 	atomic_inc(&sbl->sbm_fw_reload_count[sbus_ring]);
 
 err_out:
@@ -1080,7 +1080,7 @@ int sbl_serdes_firm_upload(struct sbl_inst *sbl, int port_num, size_t fw_size,
 		sbl_dev_dbg(sbl->dev, "Loading SerDes firmware for all ports...");
 		first_port = 0;
 		last_port = sbl->switch_info->num_ports - 1;
-		first_serdes = 0; // force to a single iteration
+		first_serdes = 0; /* force to a single iteration */
 		last_serdes = 0;
 		first_ring = 0;
 		last_ring = sbl->switch_info->num_sbus_rings - 1;
@@ -1090,8 +1090,8 @@ int sbl_serdes_firm_upload(struct sbl_inst *sbl, int port_num, size_t fw_size,
 		last_port = port_num;
 		first_serdes = 0;
 		last_serdes = sbl->switch_info->num_serdes - 1;
-		// All serdes for a given port are always on the same ring, so
-		//  just use serdes 0 to determine the ring.
+		/* All serdes for a given port are always on the same ring, so
+		   just use serdes 0 to determine the ring. */
 		first_ring = sbl->switch_info->ports[port_num].serdes[0].sbus_ring;
 		last_ring = sbl->switch_info->ports[port_num].serdes[0].sbus_ring;
 	}
@@ -1103,14 +1103,14 @@ int sbl_serdes_firm_upload(struct sbl_inst *sbl, int port_num, size_t fw_size,
 		}
 	}
 
-	// Don't allow SPICO interrupts while we are reloading firmware
+	/* Don't allow SPICO interrupts while we are reloading firmware */
 	for (port = first_port; port <= last_port; ++port)
 		mutex_lock(&sbl->link[port].serdes_mtx);
 
 	sbl_dev_dbg(sbl->dev, "p%d: Flashing SerDes firmware...", port_num);
 	for (sbus_ring = first_ring; sbus_ring <= last_ring; ++sbus_ring) {
 
-		// SBUS Critical Section
+		/* SBUS Critical Section */
 		mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 
 		for (serdes = first_serdes; serdes <= last_serdes; ++serdes) {
@@ -1192,11 +1192,11 @@ int sbl_serdes_firm_upload(struct sbl_inst *sbl, int port_num, size_t fw_size,
 	for (port = first_port; port <= last_port; ++port)
 		mutex_unlock(&sbl->link[port].serdes_mtx);
 
-	// If any errors occurred above, return now we've unlocked all mutexes.
+	/* If any errors occurred above, return now we've unlocked all mutexes. */
 	if (err)
 		return err;
 
-	// Increment SerDes firmware reload counters
+	/* Increment SerDes firmware reload counters */
 	if (port_num != SBL_ALL_PORTS)
 		for (serdes = first_serdes; serdes <= last_serdes; ++serdes)
 			sbl_link_counters_incr(sbl, port_num, serdes0_fw_reload + serdes);
@@ -1461,7 +1461,7 @@ int sbl_check_serdes_tuning_params(struct sbl_inst *sbl, int port_num)
 	if (!tps)
 		return -ENOMEM;
 
-	// debug adjustment to number of oob tuning params allowed
+	/* debug adjustment to number of oob tuning params allowed */
 	if (sbl_debug_option(sbl, port_num, SBL_DEBUG_BAD_PARAM_1))
 		max_oob_params += 1;
 	if (sbl_debug_option(sbl, port_num, SBL_DEBUG_BAD_PARAM_2))
@@ -1802,8 +1802,8 @@ int sbl_apply_serdes_tuning_params(struct sbl_inst *sbl, int port_num,
 	}
 
 	for (i = 0; i < NUM_CTLE_PARAMS; ++i) {
-		// GS1/GS2 are "config values" - don't apply them from saved
-		//  "turning params", as this will override the desired config
+		/* GS1/GS2 are "config values" - don't apply them from saved
+		   "turning params", as this will override the desired config */
 		if (((SPICO_INT_DATA_HAL_CTLE_BASE | i) ==
 		     SPICO_INT_DATA_HAL_CTLE_GS1) ||
 		    ((SPICO_INT_DATA_HAL_CTLE_BASE | i) ==
@@ -2137,7 +2137,7 @@ int sbl_apply_serdes_tuning_params(struct sbl_inst *sbl, int port_num,
 			return err;
 	}
 
-	// Apply values
+	/* Apply values */
 	err = sbl_serdes_spico_int(sbl, port_num, serdes,
 					SPICO_INT_CM4_HAL_CALL,
 					SPICO_INT_DATA_HAL_CTLE_APPLY, NULL,
@@ -2275,12 +2275,12 @@ int sbl_serdes_soft_reset(struct sbl_inst *sbl, int port_num, int serdes)
 
 	DEV_TRACE2(sbl->dev, "p%ds%d", port_num, serdes);
 
-	// Don't allow SPICO interrupts while we are resetting the SerDes
+	/* Don't allow SPICO interrupts while we are resetting the SerDes */
 	mutex_lock(&sbl->link[port_num].serdes_mtx);
-	// SBUS Critical Section
+	/* SBUS Critical Section */
 	mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 
-	// Reset high
+	/* Reset high */
 	err = sbl_sbus_op_aux(sbl, sbus_addr, SPICO_SERDES_ADDR_IMEM,
 				   SBUS_IFACE_DST_CORE | SBUS_CMD_RESET,
 				   SPICO_SERDES_DATA_RESET, &unused);
@@ -2290,7 +2290,7 @@ int sbl_serdes_soft_reset(struct sbl_inst *sbl, int port_num, int serdes)
 		return err;
 	}
 
-	// Reset low
+	/* Reset low */
 	err = sbl_sbus_wr(sbl, sbus_addr, SPICO_SERDES_ADDR_RESET_EN,
 				SPICO_SERDES_DATA_CLR_GLOBAL_RESET);
 	if (err) {
@@ -2299,7 +2299,7 @@ int sbl_serdes_soft_reset(struct sbl_inst *sbl, int port_num, int serdes)
 		return err;
 	}
 
-	// Enable ECC
+	/* Enable ECC */
 	err = sbl_sbus_wr(sbl, sbus_addr, SPICO_SERDES_ADDR_ECC,
 				SPICO_SERDES_DATA_SET_ECC_EN);
 	if (err) {
@@ -2308,7 +2308,7 @@ int sbl_serdes_soft_reset(struct sbl_inst *sbl, int port_num, int serdes)
 		return err;
 	}
 
-	// Clear any ECC errors that occurred previously
+	/* Clear any ECC errors that occurred previously */
 	err = sbl_sbus_wr(sbl, sbus_addr, SPICO_SERDES_ADDR_ECCLOG,
 				SPICO_SERDES_DATA_CLR_ECC_ERR);
 	if (err) {
@@ -2317,7 +2317,7 @@ int sbl_serdes_soft_reset(struct sbl_inst *sbl, int port_num, int serdes)
 		return err;
 	}
 
-	// Enable SPICO
+	/* Enable SPICO */
 	err = sbl_sbus_wr(sbl, sbus_addr, SPICO_SERDES_ADDR_RESET_EN,
 				SPICO_SERDES_DATA_SET_SPICO_EN);
 	if (err) {
@@ -2326,7 +2326,7 @@ int sbl_serdes_soft_reset(struct sbl_inst *sbl, int port_num, int serdes)
 		return err;
 	}
 
-	// Enable interrupts
+	/* Enable interrupts */
 	err = sbl_sbus_wr(sbl, sbus_addr, SPICO_SERDES_ADDR_INTR_DIS,
 				SPICO_SERDES_DATA_SET_INTR_EN);
 	if (err) {
@@ -2388,7 +2388,7 @@ int sbl_serdes_init(struct sbl_inst *sbl, int port_num, int serdes,
 	if (err)
 		return err;
 
-	// tx/rx based on link mode, and always configuing physical lane 0
+	/* tx/rx based on link mode, and always configuing physical lane 0 */
 	if (tx_serdes_required_for_link_mode(sbl, port_num, serdes))
 		tx_en = true;
 	else
@@ -2418,11 +2418,11 @@ int sbl_serdes_init(struct sbl_inst *sbl, int port_num, int serdes,
 	if (err)
 		return err;
 
-	// Reset signal_ok
+	/* Reset signal_ok */
 	sbl_serdes_mem_rmw(sbl, port_num, serdes, SERDES_MEM_ADDR_O_CORE_STATUS,
 			   0, SERDES_CORE_STATUS_RX_SIG_OK_MASK);
 
-	// Set PRBS for loopback mode - will be changed later
+	/* Set PRBS for loopback mode - will be changed later */
 	if (sbl->link[port_num].loopback_mode == SBL_LOOPBACK_MODE_LOCAL) {
 		err = sbl_serdes_spico_int(sbl, port_num, serdes,
 						SPICO_INT_CM4_PRBS_CTRL,
@@ -2452,7 +2452,7 @@ int sbl_serdes_polarity_ctrl(struct sbl_inst *sbl, int port_num, int serdes,
 
 	DEV_TRACE2(sbl->dev, "p%ds%d: encoding:0x%x", port_num, serdes, encoding);
 
-	// Set Polarity Inversions
+	/* Set Polarity Inversions */
 	switch (sbl->link[port_num].loopback_mode) {
 	case SBL_LOOPBACK_MODE_REMOTE:
 	case SBL_LOOPBACK_MODE_OFF:
@@ -2477,7 +2477,7 @@ int sbl_serdes_polarity_ctrl(struct sbl_inst *sbl, int port_num, int serdes,
 		return -EINVAL;
 	}
 
-	// Set Precode
+	/* Set Precode */
 	if (encoding == SBL_ENC_PAM4) {
 		link->precoding_enabled = get_serdes_precoding(sbl, port_num);
 		if (link->precoding_enabled)
@@ -2488,7 +2488,7 @@ int sbl_serdes_polarity_ctrl(struct sbl_inst *sbl, int port_num, int serdes,
 		datapath |= SPICO_INT_DATA_CLR_PRECODE;
 	}
 
-	// Set Graycode & Swizzle
+	/* Set Graycode & Swizzle */
 	if (an || (encoding == SBL_ENC_NRZ))
 		datapath |= SPICO_INT_DATA_CLR_GRAY_SWZ;
 	else
@@ -2535,7 +2535,7 @@ int sbl_set_tx_rx_enable(struct sbl_inst *sbl, int port_num, int serdes,
 	if (err)
 		return err;
 
-	// Wait for tx_rdy and rx_rdy to be set.
+	/* Wait for tx_rdy and rx_rdy to be set. */
 	last_jiffy = jiffies + msecs_to_jiffies(1000*sbl->iattr.serdes_en_timeout);
 	do {
 		core_status_value = sbl_read64(sbl, SBL_PML_BASE(port_num)|
@@ -2751,7 +2751,7 @@ int sbl_set_tx_data_sel(struct sbl_inst *sbl, int port_num, int serdes,
 					port_num, serdes, retry_cnt, result);
 			usleep_range(1000, 2000);
 		} while (retry_cnt++ < SPICO_INT_DATA_PRBS_RETRY_LIMIT);
-	} else { // SBL_DS_PRBS
+	} else { /* SBL_DS_PRBS */
 		do {
 			err = sbl_serdes_spico_int(sbl, port_num, serdes,
 						SPICO_INT_CM4_PRBS_CTRL,
@@ -2802,7 +2802,7 @@ int sbl_apply_sbus_divider(struct sbl_inst *sbl, int divider)
 	int sbus_ring, err;
 	u32 sbus_addr;
 
-	// Force divider to either SPEEDUP or DFLT
+	/* Force divider to either SPEEDUP or DFLT */
 	if (divider == SBL_SBUS_DIVIDER_SPEEDUP) {
 		sbl_dev_dbg(sbl->dev, "Applying SBUS speedup.");
 	} else {
@@ -2810,12 +2810,12 @@ int sbl_apply_sbus_divider(struct sbl_inst *sbl, int divider)
 		divider = SBL_SBUS_DIVIDER_DFLT;
 	}
 
-	// increase SBUS ring clock frequency
+	/* increase SBUS ring clock frequency */
 	for (sbus_ring = 0; sbus_ring < sbl->switch_info->num_sbus_rings; ++sbus_ring) {
 		sbus_addr = SBUS_ADDR(sbus_ring, SBUS_BCAST_SBM);
 		DEV_TRACE2(sbl->dev, "ring: %d divider_exp: %d", sbus_ring,
 			   divider);
-		// SBUS Critical Section
+		/* SBUS Critical Section */
 		mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 		err = sbl_sbus_wr(sbl, sbus_addr, SBM_CRM_ADDR_CLK_DIV, divider);
 		mutex_unlock(SBUS_RING_MTX(sbl, sbus_ring));
@@ -2823,17 +2823,17 @@ int sbl_apply_sbus_divider(struct sbl_inst *sbl, int divider)
 			return err;
 	}
 
-	// adjust op flags
+	/* adjust op flags */
 	if (divider == SBL_SBUS_DIVIDER_SPEEDUP)
 		sbl->sbus_op_flags = sbl->iattr.sbus_op_flags_fast;
-	else // SBL_SBUS_DIVIDER_DFLT
+	else /* SBL_SBUS_DIVIDER_DFLT */
 		sbl->sbus_op_flags = sbl->iattr.sbus_op_flags_slow;
 
 	sbl_dev_dbg(sbl->dev, "SBus divider update complete");
 	return 0;
 }
 
-// Note - cannot do broadcast here!
+/* Note - cannot do broadcast here! */
 int sbl_serdes_dfe_tune_start(struct sbl_inst *sbl, int port_num, int serdes,
 			      bool is_retune)
 {
@@ -2882,7 +2882,7 @@ int sbl_serdes_dfe_tune_start(struct sbl_inst *sbl, int port_num, int serdes,
 	DEV_TRACE2(sbl->dev, "p%ds%d is_retune:%d", port_num, serdes,
 		   is_retune);
 
-	// Set effort level
+	/* Set effort level */
 	err = sbl_serdes_spico_int(sbl, port_num, serdes,
 					SPICO_INT_CM4_HAL_READ,
 					SPICO_INT_DATA_ICAL_EFFORT_SEL, &result,
@@ -2903,10 +2903,10 @@ int sbl_serdes_dfe_tune_start(struct sbl_inst *sbl, int port_num, int serdes,
 	} else if (link->blattr.options & SBL_OPT_DFE_ALWAYS_MIN_EFFORT) {
 		link->ical_effort = SPICO_INT_DATA_ICAL_MIN_EFFORT;
 	} else if (link->dfe_tune_count < 3) {
-		// medium effort for first few attempts
+		/* medium effort for first few attempts */
 		link->ical_effort = SPICO_INT_DATA_ICAL_MED_EFFORT;
 	} else {
-		// rest full effort
+		/* rest full effort */
 		link->ical_effort = SPICO_INT_DATA_ICAL_MAX_EFFORT;
 	}
 	/* sync with sysfs */
@@ -2932,7 +2932,7 @@ int sbl_serdes_dfe_tune_start(struct sbl_inst *sbl, int port_num, int serdes,
 	sbl_dev_dbg(sbl->dev, "p%ds%d: Setup ICAL effort 0x%x",
 			port_num, serdes, link->ical_effort);
 
-	// Initiate DFE tune
+	/* Initiate DFE tune */
 	err = sbl_serdes_spico_int(sbl, port_num, serdes,
 					SPICO_INT_CM4_DFE_CTRL,
 					SPICO_INT_DATA_DFE_ICAL, NULL,
@@ -3016,7 +3016,7 @@ int sbl_serdes_dfe_tune_wait(struct sbl_inst *sbl, int port_num)
 		return -ETIMEDOUT;
 	}
 
-	// just didnt finish
+	/* just didnt finish */
 	sbl_dev_dbg(sbl->dev, "p%d serdes_mask:0x%x: Timeout waiting for DFE to complete (timeout:%ds)",
 				port_num, serdes_mask, link->blattr.dfe_timeout);
 	return -ETIME;
@@ -3028,7 +3028,7 @@ int sbl_port_dfe_tune_start(struct sbl_inst *sbl, int port_num, bool is_retune)
 
 	sbl_dev_dbg(sbl->dev, "p%d: DFE tune retune:%d", port_num, is_retune);
 
-	// DFE Tune
+	/* DFE Tune */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (!(rx_serdes_required_for_link_mode(sbl, port_num, serdes) ||
 		      tx_serdes_required_for_link_mode(sbl, port_num, serdes)))
@@ -3049,7 +3049,7 @@ int sbl_port_dfe_tune_wait(struct sbl_inst *sbl, int port_num)
 {
 	int err;
 
-	// DFE Tune
+	/* DFE Tune */
 	err = sbl_serdes_dfe_tune_wait(sbl, port_num);
 	if (err) {
 		switch (err) {
@@ -3068,10 +3068,10 @@ int sbl_port_dfe_tune_wait(struct sbl_inst *sbl, int port_num)
 		return err;
 	}
 
-	// extra checks
+	/* extra checks */
 	if (sbl->link[port_num].loopback_mode != SBL_LOOPBACK_MODE_LOCAL) {
 
-		// Eye height check (without pcal active)
+		/* Eye height check (without pcal active) */
 		err = sbl_port_check_eyes(sbl, port_num);
 		if (err) {
 			sbl_dev_dbg(sbl->dev, "p%d: some eyes bad", port_num);
@@ -3079,7 +3079,7 @@ int sbl_port_dfe_tune_wait(struct sbl_inst *sbl, int port_num)
 		}
 		sbl_dev_dbg(sbl->dev, "p%d: all eyes good", port_num);
 
-		// Validate tuning params
+		/* Validate tuning params */
 		err = sbl_check_serdes_tuning_params(sbl, port_num);
 		if (err) {
 			sbl_dev_err(sbl->dev, "p%d: some tuning params bad", port_num);
@@ -3089,10 +3089,10 @@ int sbl_port_dfe_tune_wait(struct sbl_inst *sbl, int port_num)
 		sbl_dev_dbg(sbl->dev, "p%d: all tuning params good", port_num);
 		sbl->link[port_num].tune_param_oob_count = 0;
 
-		// Set up PCAL
-		//   (This can reduce the eye heights but increase the eye widths).
-		//   Future eye height checks will be held off for a period while
-		//   the pcal process settles
+		/* Set up PCAL */
+		/*   (This can reduce the eye heights but increase the eye widths).
+		     Future eye height checks will be held off for a period while
+		     the pcal process settles */
 		if (sbl->link[port_num].blattr.options & SBL_OPT_ENABLE_PCAL) {
 			if (sbl_debug_option(sbl, port_num, SBL_DEBUG_INHIBIT_PCAL)) {
 				sbl_dev_warn(sbl->dev, "p%d: pcal inhibited\n", port_num);
@@ -3118,12 +3118,12 @@ void sbl_log_port_eye_heights(struct sbl_inst *sbl, int port_num)
 
 	switch (link->link_mode) {
 	default:
-	case SBL_LINK_MODE_BJ_100G: // NRZ
+	case SBL_LINK_MODE_BJ_100G: /* NRZ */
 		num_eyes = NUM_NRZ_EYES;
 		break;
 	case SBL_LINK_MODE_CD_50G:
 	case SBL_LINK_MODE_CD_100G:
-	case SBL_LINK_MODE_BS_200G: // PAM4
+	case SBL_LINK_MODE_BS_200G: /* PAM4 */
 		num_eyes = NUM_PAM4_EYES;
 		break;
 	}
@@ -3152,8 +3152,8 @@ int sbl_port_check_eyes(struct sbl_inst *sbl, int port_num)
 	unsigned long holdoff_end_jiffies;
 	int serdes;
 
-	// pcal can generate bad eyes temporarily when its starting up so
-	// if its not settled yet ignore this test
+	/* pcal can generate bad eyes temporarily when its starting up so
+	   if its not settled yet ignore this test */
 	if (link->pcal_running && link->blattr.pcal_eyecheck_holdoff) {
 		holdoff_end_jiffies = link->pcal_start_jiffies +
 				msecs_to_jiffies(link->blattr.pcal_eyecheck_holdoff);
@@ -3167,10 +3167,10 @@ int sbl_port_check_eyes(struct sbl_inst *sbl, int port_num)
 	if (!sbl->is_hw)
 		return 0;
 
-	// setup test criteria
+	/* setup test criteria */
 	switch (link->link_mode) {
 	default:
-	case SBL_LINK_MODE_BJ_100G: // NRZ
+	case SBL_LINK_MODE_BJ_100G: /* NRZ */
 		num_eyes = NUM_NRZ_EYES;
 		min_eye_height =
 			link->blattr.nrz_min_eye_height;
@@ -3179,7 +3179,7 @@ int sbl_port_check_eyes(struct sbl_inst *sbl, int port_num)
 		break;
 	case SBL_LINK_MODE_CD_50G:
 	case SBL_LINK_MODE_CD_100G:
-	case SBL_LINK_MODE_BS_200G: // PAM4
+	case SBL_LINK_MODE_BS_200G: /* PAM4 */
 		num_eyes = NUM_PAM4_EYES;
 		min_eye_height =
 			link->blattr.pam4_min_eye_height;
@@ -3188,7 +3188,7 @@ int sbl_port_check_eyes(struct sbl_inst *sbl, int port_num)
 		break;
 	}
 
-	// check eye height
+	/* check eye height */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (!rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 			continue;
@@ -3220,25 +3220,25 @@ int sbl_port_check_eyes(struct sbl_inst *sbl, int port_num)
 	return 0;
 }
 
-//
-// Constructs maps of
-//      - active serdes (ones in use for this mode)
-//      - serdes not reporting electrical idle (i.e. seeing a signal)
-//      - serdes with all good eyes (i.e. data can be extracted from the signal)
-//
-//    Only called on Rosetta
-//    active map is always valid and returned
-//    other maps only valid if function succeeds otherwise zero
-//
-//    Electrical idle detect seems fast to respond but sometimes shows unexpected
-//    and probably wrong, electrical idle.
-//    TODO investigate EID filtering - if its fast enough?
-//
-//    Eye height measurements seem to be very slow at being updated after a change to the
-//    serdes. BRCM say this is because the PLL takes a long time to unlock
-//    There is an optional delay that can be added to give the eye heights time
-//    to be updated.
-//
+/* Constructs maps of */
+/* - active serdes (ones in use for this mode)
+   - serdes not reporting electrical idle (i.e. seeing a signal)
+   - serdes with all good eyes (i.e. data can be extracted from the signal) */
+
+/* Only called on Rosetta */
+/* active map is always valid and returned
+   other maps only valid if function succeeds otherwise zero */
+
+/* Electrical idle detect seems fast to respond but sometimes shows unexpected
+   and probably wrong, electrical idle. */
+
+/* TODO investigate EID filtering - if its fast enough? */
+
+/* Eye height measurements seem to be very slow at being updated after a change to the
+   serdes. BRCM say this is because the PLL takes a long time to unlock
+   There is an optional delay that can be added to give the eye heights time
+   to be updated. */
+
 int sbl_port_get_serdes_state_maps(struct sbl_inst *sbl, int port_num, u8 *active_map,
 		u8 *not_idle_map, u8 *ok_eye_map)
 {
@@ -3255,25 +3255,25 @@ int sbl_port_get_serdes_state_maps(struct sbl_inst *sbl, int port_num, u8 *activ
 
 	*active_map = *not_idle_map = *ok_eye_map = 0;
 
-	// always build active serdes map
+	/* always build active serdes map */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes)
 		if (rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 			*active_map  |= (1 << serdes);
 
-	// must be configured to get criteria from attributes
+	/* must be configured to get criteria from attributes */
 	if (!link->blconfigured)
 		return -EUCLEAN;
 
-	// get eye test criteria
+	/* get eye test criteria */
 	switch (link->link_mode) {
-	case SBL_LINK_MODE_BJ_100G: // NRZ
+	case SBL_LINK_MODE_BJ_100G: /* NRZ */
 		num_eyes = NUM_NRZ_EYES;
 		min_eye_height = link->blattr.nrz_min_eye_height;
 		max_eye_height = link->blattr.nrz_max_eye_height;
 		break;
 	case SBL_LINK_MODE_CD_50G:
 	case SBL_LINK_MODE_CD_100G:
-	case SBL_LINK_MODE_BS_200G: // PAM4
+	case SBL_LINK_MODE_BS_200G: /* PAM4 */
 		num_eyes = NUM_PAM4_EYES;
 		min_eye_height = link->blattr.pam4_min_eye_height;
 		max_eye_height = link->blattr.pam4_max_eye_height;
@@ -3284,7 +3284,7 @@ int sbl_port_get_serdes_state_maps(struct sbl_inst *sbl, int port_num, u8 *activ
 		return -ENODATA;
 	}
 
-	// check electrical idle not asserted
+	/* check electrical idle not asserted */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 
 		if (!rx_serdes_required_for_link_mode(sbl, port_num, serdes))
@@ -3293,25 +3293,25 @@ int sbl_port_get_serdes_state_maps(struct sbl_inst *sbl, int port_num, u8 *activ
 		core_status = sbl_read64(sbl, SBL_PML_BASE(port_num) |
 		       SBL_PML_SERDES_CORE_STATUS_OFFSET(serdes));
 
-		// TODO fix to use normal address map macro
+		/* TODO fix to use normal address map macro */
 		if (!(core_status & SERDES_CORE_STATUS_RX_IDLE_DETECT_MASK))
 			*not_idle_map |= 1 << serdes;
 	}
 
-	// optionally wait a little to allow current eye heights to be available
+	/* optionally wait a little to allow current eye heights to be available */
 	if (sbl_debug_option(sbl, port_num, SBL_DEBUG_SERDES_MAP_DELAY))
 		msleep(150);
 
-	// check eyes
+	/* check eyes */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 
-		// assume good if serdes is used
+		/* assume good if serdes is used */
 		if (rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 			*ok_eye_map |= (1 << serdes);
 		else
 			continue;
 
-		// get eyes
+		/* get eyes */
 		err = sbl_get_eye_heights(sbl, port_num, serdes, eye_heights);
 		if (err) {
 			sbl_dev_dbg(sbl->dev, "%d: get_serdes_state_maps, get_eye_heights failed [%d]",
@@ -3320,8 +3320,8 @@ int sbl_port_get_serdes_state_maps(struct sbl_inst *sbl, int port_num, u8 *activ
 			return err;
 		}
 
-		// All eyes must be good
-		// drop from map if any bad eyes found
+		/* All eyes must be good
+		   drop from map if any bad eyes found */
 		for (eye = 0; eye < num_eyes; ++eye) {
 
 			if (eye_heights[eye] < min_eye_height) {
@@ -3433,7 +3433,7 @@ int sbl_serdes_minitune_setup(struct sbl_inst *sbl, int port_num)
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (!rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 			continue;
-		// Set effort level
+		/* Set effort level */
 		err = sbl_serdes_spico_int(sbl, port_num, serdes,
 						SPICO_INT_CM4_HAL_READ,
 						SPICO_INT_DATA_ICAL_EFFORT_SEL,
@@ -3460,7 +3460,7 @@ int sbl_serdes_minitune_setup(struct sbl_inst *sbl, int port_num)
 				port_num, serdes, SPICO_INT_DATA_ICAL_EFFORT_0);
 			return -EBADE;
 		}
-		// Enable EID based on DFE tuning
+		/* Enable EID based on DFE tuning */
 		err = sbl_serdes_spico_int(sbl, port_num, serdes,
 						SPICO_INT_CM4_HAL_READ,
 						SPICO_INT_DATA_EID_FILTER_SEL,
@@ -3506,7 +3506,7 @@ int sbl_serdes_minitune_block(struct sbl_inst *sbl, int port_num)
 
 	serdes_mask = get_serdes_rx_mask(sbl, port_num);
 
-	// Wait for signal OK
+	/* Wait for signal OK */
 	last_jiffy = jiffies + msecs_to_jiffies(1000*sbl->link[port_num].blattr.lpd_timeout);
 	do {
 		for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
@@ -3545,7 +3545,7 @@ int sbl_serdes_minitune_block(struct sbl_inst *sbl, int port_num)
 		msleep(sbl->link[port_num].blattr.lpd_poll_interval);
 	} while (time_is_after_jiffies(last_jiffy));
 
-	// Disable EID filter
+	/* Disable EID filter */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (!rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 			continue;
@@ -3583,7 +3583,7 @@ int sbl_serdes_minitune_block(struct sbl_inst *sbl, int port_num)
 			return -EBADE;
 		}
 	}
-	// Make sure all tunes are complete
+	/* Make sure all tunes are complete */
 	err = sbl_serdes_dfe_tune_wait(sbl, port_num);
 	if (err) {
 		sbl_dev_dbg(sbl->dev, "%d: mt: Failed to detect with link partner!",
@@ -3628,7 +3628,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 	}
 
 
-	// Handle requested speed
+	/* Handle requested speed */
 	if (allow_an) {
 		switch (sbl->link[port_num].blattr.pec.an_mode) {
 		case SBL_AN_MODE_FIXED:
@@ -3685,7 +3685,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 			return err;
 	}
 
-	// Set Rx Termination
+	/* Set Rx Termination */
 	switch (sbl->link[port_num].blattr.link_partner) {
 	case SBL_LINK_PARTNER_SWITCH:
 		for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
@@ -3720,7 +3720,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 		return -EINVAL;
 	}
 
-	// Handle requested loopback mode
+	/* Handle requested loopback mode */
 	switch (sbl->link[port_num].loopback_mode) {
 	case SBL_LOOPBACK_MODE_LOCAL:
 		for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
@@ -3755,7 +3755,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 		return -EINVAL;
 	}
 
-	// Set port config values
+	/* Set port config values */
 	if (!allow_an) {
 		for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 			if (!(rx_serdes_required_for_link_mode(sbl, port_num, serdes) ||
@@ -3772,7 +3772,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 				use_default_tx_eq = true;
 				use_default_gs    = true;
 			}
-			// Apply tx eq values
+			/* Apply tx eq values */
 			if (!use_default_tx_eq) {
 				err = sbl_set_tx_eq(sbl, port_num, serdes,
 							 values.atten,
@@ -3798,7 +3798,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 					return err;
 				}
 			}
-			// Apply gainshape values
+			/* Apply gainshape values */
 			if (!use_default_gs) {
 				err = sbl_set_gs(sbl, port_num, serdes,
 						      values.gs1,
@@ -3847,9 +3847,9 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 			}
 		}
 	}
-	// TODO - Set PRBS here
+	/* TODO - Set PRBS here */
 
-	// Set Tx Phase Cal
+	/* Set Tx Phase Cal */
 	for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (!(rx_serdes_required_for_link_mode(sbl, port_num, serdes) ||
 		      tx_serdes_required_for_link_mode(sbl, port_num, serdes)))
@@ -3862,7 +3862,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 			return err;
 	}
 
-	// Set Rx Phase Slip
+	/* Set Rx Phase Slip */
 	if (sbl->link[port_num].loopback_mode == SBL_LOOPBACK_MODE_LOCAL)
 		rx_phase_slip_reapply = 1;
 	else
@@ -3895,7 +3895,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 
 	switch (sbl->link[port_num].loopback_mode) {
 	case SBL_LOOPBACK_MODE_LOCAL:
-		// Disable TX and RX
+		/* Disable TX and RX */
 		for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 			err = sbl_set_tx_rx_enable(sbl, port_num, serdes,
 							false, false, false);
@@ -3905,7 +3905,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 		break;
 	case SBL_LOOPBACK_MODE_REMOTE:
 	case SBL_LOOPBACK_MODE_OFF:
-		// Disable TX
+		/* Disable TX */
 		for (serdes = 0; serdes < sbl->switch_info->num_serdes; ++serdes) {
 			if (rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 				rx_en = true;
@@ -3925,14 +3925,14 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 
 	msleep(20);
 
-	// Enable tx on physical lane 0 - this has the clock for all serdes and
-	//  is always required.
-	// rx based on link mode
+	/* Enable tx on physical lane 0 - this has the clock for all serdes and
+	   is always required. */
+	/* rx based on link mode */
 	if (rx_serdes_required_for_link_mode(sbl, port_num, 0))
 		rx_en = true;
 	else
 		rx_en = false;
-	// txo based on link mode
+	/* txo based on link mode */
 	if (get_serdes_tx_mask(sbl, port_num) & (1<<0))
 		txo_en = true;
 	else
@@ -3944,7 +3944,7 @@ int sbl_serdes_config(struct sbl_inst *sbl, int port_num, bool allow_an)
 
 	usleep_range(1000, 2000);
 
-	// Enable lane 1 2 3 as needed
+	/* Enable lane 1 2 3 as needed */
 	for (serdes = 1; serdes < sbl->switch_info->num_serdes; ++serdes) {
 		if (rx_serdes_required_for_link_mode(sbl, port_num, serdes))
 			rx_en = true;
@@ -4038,11 +4038,9 @@ int sbl_serdes_tuning(struct sbl_inst *sbl, int port_num)
 	}
 	mutex_unlock(&link->tuning_params_mtx);
 
-	//
-	// If we have applied saved params then the serdes should work straight away,
-	// we do not need to tune again. However we will start PCAL as normal.
-	// We mark the tune count to indicate we have done this
-	//
+	/* If we have applied saved params then the serdes should work straight away,
+	   we do not need to tune again. However we will start PCAL as normal.
+	   We mark the tune count to indicate we have done this */
 	if (is_retune) {
 		sbl_link_tune_zero_total_timespec(sbl, port_num);
 		link->dfe_tune_count = SBL_DFE_USED_SAVED_PARAMS;
@@ -4063,12 +4061,10 @@ int sbl_serdes_tuning(struct sbl_inst *sbl, int port_num)
 		return link->serr;
 	}
 
-	//
-	// There is already a delay after starting (configuring) the serdes to allow the
-	// optics to lock..
-	// This extra delay is about waiting for the link partner to start as we currently
-	// have no way of knowing this
-	//
+	/* There is already a delay after starting (configuring) the serdes to allow the
+	   optics to lock..
+	   This extra delay is about waiting for the link partner to start as we currently
+	   have no way of knowing this */
 	if (link->blattr.dfe_pre_delay) {
 		sbl_dev_dbg(sbl->dev, "p%d: pre delay of %d seconds...", port_num,
 				link->blattr.dfe_pre_delay);
@@ -4087,14 +4083,12 @@ int sbl_serdes_tuning(struct sbl_inst *sbl, int port_num)
 		link->dfe_predelay_active = false;
 	}
 
-	//
-	// Try to tune, keep going unless error, cancelled, timeout
-	// or too many failed param checks.
-	// In the latter case this is possibly because the saved tuning
-	// params are not good and we keep tuning to a bad place. We therefore
-	// need to fail here and reset the serdes on the next cycle to clear out
-	// the current tuning params
-	//
+	/* Try to tune, keep going unless error, cancelled, timeout
+	   or too many failed param checks.
+	   In the latter case this is possibly because the saved tuning
+	   params are not good and we keep tuning to a bad place. We therefore
+	   need to fail here and reset the serdes on the next cycle to clear out
+	   the current tuning params */
 	sbl_dev_dbg(sbl->dev, "p%d: DFE %stune starting", port_num,
 		is_retune ? "re" : "");
 
@@ -4109,7 +4103,7 @@ int sbl_serdes_tuning(struct sbl_inst *sbl, int port_num)
 			sbl_dev_dbg(sbl->dev, "p%d: dfe %stune good\n", port_num,
 						is_retune ? "re" : "");
 
-			// Setup the current tuning params for next time
+			/* Setup the current tuning params for next time */
 			if (link->blattr.options & SBL_OPT_DFE_SAVE_PARAMS) {
 				sbl_dev_dbg(sbl->dev, "p%d: Saving tuning params...", port_num);
 				mutex_lock(&link->tuning_params_mtx);
@@ -4117,7 +4111,7 @@ int sbl_serdes_tuning(struct sbl_inst *sbl, int port_num)
 				if (err) {
 					sbl_dev_warn(sbl->dev, "p%d: Failed to save tuning params [%d]",
 							port_num, err);
-					// not a fatal error
+					/* not a fatal error */
 				}
 				mutex_unlock(&link->tuning_params_mtx);
 				sbl_dev_dbg(sbl->dev, "p%d: Saved tuning params", port_num);
@@ -4136,21 +4130,21 @@ int sbl_serdes_tuning(struct sbl_inst *sbl, int port_num)
 			}
 			goto out;
 
-		case -ELNRNG:   // tuning params out of range
+		case -ELNRNG:   /* tuning params out of range */
 			if (link->tune_param_oob_count >= SBL_MAX_TUNE_PARAM_OOB_FAILS) {
 				sbl_dev_info(sbl->dev, "%d: too many params oob fails\n", port_num);
-				// give up and return error
-				// The calling framework should reset the spico to delete any
-				// applied tuning params so we can do a full tune
+				/* give up and return error
+				   The calling framework should reset the spico to delete any
+				   applied tuning params so we can do a full tune */
 				goto out;
 			}
 			fallthrough;
 
-		case -ETIME:    // tuning did not complete
-		case -ECHRNG:   // eye heights bad
-			//
-			//  try to tune again
-			//
+		case -ETIME:    /* tuning did not complete */
+		case -ECHRNG:   /* eye heights bad */
+
+			/*  try to tune again */
+
 			break;
 
 		case -ECANCELED:
@@ -4191,7 +4185,7 @@ int sbl_spico_reset(struct sbl_inst *sbl, int port_num)
 	if (mutex_is_locked(SBUS_RING_MTX(sbl, sbus_ring)))
 		sbl_dev_dbg(sbl->dev, "spico_reset: Sbus contention detected, sbus_ring_mtx[%d] locked", sbus_ring);
 
-	// SBUS Critical Section
+	/* SBUS Critical Section */
 	mutex_lock(SBUS_RING_MTX(sbl, sbus_ring));
 
 	/* Issue the reset */
@@ -4209,7 +4203,7 @@ int sbl_spico_reset(struct sbl_inst *sbl, int port_num)
 			return err;
 		}
 
-		// Increment SPICO reset counter
+		/* Increment SPICO reset counter */
 		sbl_link_counters_incr(sbl, port_num, serdes0_spico_reset + serdes);
 	}
 
@@ -4241,7 +4235,7 @@ int sbl_spico_reset(struct sbl_inst *sbl, int port_num)
 			} else if ((result[serdes] & SPICO_STATE_MASK) == SPICO_STATE_ERROR) {
 				sbl_dev_dbg(sbl->dev, "p%ds%d: SPICO reset ERROR: pass %d",
 					port_num, serdes, pass);
-				// NOTE: I've seen the transition form ERROR -> PAUSE successfully
+				/* NOTE: I've seen the transition form ERROR -> PAUSE successfully */
 			} else {
 				sbl_dev_dbg(sbl->dev, "p%ds%d: SPICO reset OTHER 0x%x: pass %d",
 					port_num, serdes, result[serdes], pass);
@@ -4298,7 +4292,7 @@ int sbl_reset_serdes_plls(struct sbl_inst *sbl, int port_num)
 			return err;
 		}
 
-		// Increment PLL reset counter
+		/* Increment PLL reset counter */
 		sbl_link_counters_incr(sbl, port_num, serdes0_pll_reset + serdes);
 	}
 

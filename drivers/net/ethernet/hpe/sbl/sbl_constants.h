@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 
-/* Copyright 2020-2021, 2024 Hewlett Packard Enterprise Development LP */
+/* Copyright 2020-2026 Hewlett Packard Enterprise Development LP */
 
 #ifndef _SBL_CONSTANTS_H_
 #define _SBL_CONSTANTS_H_
@@ -47,7 +47,7 @@
 #define SBL_PORT_CONFIG_LOOPBACK_MODE_DFLT        0
 #define SBL_PORT_CONFIG_LINK_MODE_DFLT            0
 
-// Provided by SI
+/* Provided by SI */
 #define SBL_ENC_NRZ                 SPICO_INT_DATA_ENC_NRZ
 #define SBL_DIV_25G                 165
 #define SBL_WID_25G                 SPICO_INT_DATA_WIDTH_25G
@@ -66,8 +66,8 @@
 
 #define SBL_SERDES_REFCLK           126250000
 
-#define SBL_SBUS_DIVIDER_DFLT       3 // clock divider of 8
-#define SBL_SBUS_DIVIDER_SPEEDUP    1 // clock divider of 2
+#define SBL_SBUS_DIVIDER_DFLT       3 /* clock divider of 8 */
+#define SBL_SBUS_DIVIDER_SPEEDUP    1 /* clock divider of 2 */
 
 #define SPICO_SBR_DATA_NONE                0x00000000
 #define SPICO_SBR_DATA_SET_BURST_WR        0x80000000
@@ -108,7 +108,7 @@
 #define SPICO_INT_DATA_ELB              0x0100
 #define SPICO_INT_DATA_ILB              0x0101
 #define SPICO_INT_DATA_WM_20NRZ         0x0011
-#define SPICO_INT_DATA_TPCE             0x0001 // TX Phase Cal Enable
+#define SPICO_INT_DATA_TPCE             0x0001 /* TX Phase Cal Enable */
 #define SPICO_INT_DATA_STRUCT_OFFSET    0x8
 #define SPICO_INT_DATA_MEMBER_OFFSET    0x0
 #define SPICO_INT_DATA_STRUCT_CLTE      0x09
@@ -120,8 +120,8 @@
 #define SPICO_INT_DATA_ENC_NRZ          0x0000
 #define SPICO_INT_DATA_ENC_PAM4         0x0088
 #define SPICO_INT_DATA_WIDTH_2_5G       0x0022
-#define SPICO_INT_DATA_WIDTH_25G        0x0033 // width-mode: 40
-#define SPICO_INT_DATA_WIDTH_50G        0x0077 // width-mode: 80
+#define SPICO_INT_DATA_WIDTH_25G        0x0033 /* width-mode: 40 */
+#define SPICO_INT_DATA_WIDTH_50G        0x0077 /* width-mode: 80 */
 #define SPICO_INT_DATA_TX_OVERRIDE      0x0020
 #define SPICO_INT_DATA_RX_EID_EN        0x0040
 #define SPICO_INT_DATA_SET_TXINV        0x0101

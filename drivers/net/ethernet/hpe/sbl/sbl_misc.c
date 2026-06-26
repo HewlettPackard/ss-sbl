@@ -5,7 +5,7 @@
 #include <linux/kernel.h>
 
 #include <linux/hpe/sbl/sbl.h>
-#include <linux/hpe/sbl/sbl_kconfig.h>
+#include <uapi/ethernet/sbl_platform_config.h>
 
 #include <sbl/sbl_pml.h>
 

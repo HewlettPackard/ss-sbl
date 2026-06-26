@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/* Copyright 2019-2025 Hewlett Packard Enterprise Development LP */
+/* Copyright 2019-2026 Hewlett Packard Enterprise Development LP */
 
 #include <linux/kernel.h>
 #include <linux/device.h>
@@ -9,7 +9,7 @@
 
 #include <linux/hpe/sbl/sbl.h>
 #include <linux/hpe/sbl/sbl_fec.h>
-#include <linux/hpe/sbl/sbl_kconfig.h>
+#include <uapi/ethernet/sbl_platform_config.h>
 
 #include <uapi/ethernet/sbl_sbm_constants.h>
 
@@ -160,7 +160,7 @@ static int sbl_fec_init(struct sbl_inst *sbl)
 	int i;
 	struct sbl_link *link;
 
-	for (i = 0; i < CONFIG_SBL_NUM_PORTS; ++i) {
+	for (i = 0; i < SBL_NUM_PORTS; ++i) {
 		link = sbl->link + i;
 
 		link->fec_data = kzalloc(sizeof(struct fec_data), GFP_KERNEL);
@@ -402,7 +402,7 @@ int sbl_delete_instance(struct sbl_inst *sbl)
 		if (link->pml_recovery.started)
 			sbl_pml_recovery_cancel(sbl, i);
 	}
-	for (i = 0; i < CONFIG_SBL_NUM_PORTS; ++i) {
+	for (i = 0; i < SBL_NUM_PORTS; ++i) {
 		link = sbl->link + i;
 
 		cancel_work_sync(&link->fec_data->fec_timer_work);

@@ -111,16 +111,17 @@ done
 
 install -D -m 644 source/include/linux/hpe/sbl/sbl.h                    $RPM_BUILD_ROOT/%{_includedir}/linux/hpe/sbl/sbl.h
 install -D -m 644 source/include/linux/hpe/sbl/sbl_an.h                 $RPM_BUILD_ROOT/%{_includedir}/linux/hpe/sbl/sbl_an.h
-install -D -m 644 source/include/linux/hpe/sbl/sbl_kconfig.h            $RPM_BUILD_ROOT/%{_includedir}/linux/hpe/sbl/sbl_kconfig.h
 install -D -m 644 $PWD/obj/$flavor/include/linux/hpe/sbl/sbl_platform.h                  $RPM_BUILD_ROOT/%{_includedir}/linux/hpe/sbl/sbl_platform.h
 
-install -D -m 644 source/include/uapi/ethernet/sbl-abi.h                $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl-abi.h
-install -D -m 644 source/include/uapi/ethernet/sbl_cassini.h            $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl_cassini.h
-install -D -m 644 source/include/uapi/ethernet/sbl_counters.h           $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl_counters.h
-install -D -m 644 source/include/uapi/ethernet/sbl_sbm_constants.h      $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl_sbm_constants.h
-install -D -m 644 source/include/uapi/ethernet/sbl_serdes_defaults.h    $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl_serdes_defaults.h
-install -D -m 644 source/include/uapi/ethernet/sbl_serdes.h             $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl_serdes.h
-install -D -m 644 source/include/uapi/ethernet/sbl_serdes_map.h         $RPM_BUILD_ROOT/%{_includedir}/uapi/ethernet/sbl_serdes_map.h
+install -D -m 644 source/include/uapi/ethernet/sbl-abi.h                $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl-abi.h
+install -D -m 644 source/include/uapi/ethernet/sbl_cassini.h            $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_cassini.h
+install -D -m 644 source/include/uapi/ethernet/sbl_counters.h           $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_counters.h
+install -D -m 644 source/include/uapi/ethernet/sbl_platform_config.h    $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_platform_config.h
+install -D -m 644 source/include/uapi/ethernet/sbl_sbm_constants.h      $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_sbm_constants.h
+install -D -m 644 source/include/uapi/ethernet/sbl_serdes_defaults.h    $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_serdes_defaults.h
+install -D -m 644 source/include/uapi/ethernet/sbl_serdes.h             $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_serdes.h
+install -D -m 644 source/include/uapi/ethernet/sbl_serdes_map.h         $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_serdes_map.h
+install -D -m 644 source/include/uapi/ethernet/sbl_serdes_map_init.h    $RPM_BUILD_ROOT/%{_includedir}/ethernet/sbl_serdes_map_init.h
 
 %if 0%{?rhel}
 # Centos/Rocky/RHEL does not exclude the depmod-generated modules.* files from
@@ -156,7 +157,7 @@ rm -f %{buildroot}${dkms_source_dir}/dkms.conf.in
 
 %files devel
 %{_includedir}/linux/hpe/sbl/*.h
-%{_includedir}/uapi/ethernet/*.h
+%{_includedir}/ethernet/*.h
 %{prefix}/src/slingshot-base-link/*/Module.symvers
 
 %files dkms -f dkms-files

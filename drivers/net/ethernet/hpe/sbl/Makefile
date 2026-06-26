@@ -37,6 +37,11 @@ endif
 STAGING_DIR    ?= /tmp/staging_dir
 PKGCONFIG_DIR = $(STAGING_DIR)/usr/lib/pkgconfig
 
+KERNEL_INCLUDE_BASE = $(STAGING_DIR)/lib/modules/$(KNL_REL)/include
+KERNEL_LINUX_HDR_DIR = $(KERNEL_INCLUDE_BASE)/linux/hpe/sbl
+USER_UAPI_ETHERNET_DIR = $(STAGING_DIR)/usr/include/uapi/ethernet
+KERNEL_INCLUDE_ETHERNET_DIR = $(KERNEL_INCLUDE_BASE)/ethernet
+
 SBL_DRIVER_PATH := .
 SBL_UAPI_PATH   := include
 
@@ -48,15 +53,13 @@ INSTALL_LINUX_HDRS = \
 	$(HDR_DIR)/sbl.h \
 	$(HDR_DIR)/sbl_fec.h \
 	$(HDR_DIR)/sbl_test.h \
-	$(HDR_DIR)/sbl_an.h \
-	$(HDR_DIR)/sbl_kconfig.h
+	$(HDR_DIR)/sbl_an.h
 
 UNINSTALL_LINUX_HDRS = \
 	sbl.h \
 	sbl_fec.h \
 	sbl_test.h \
 	sbl_an.h \
-	sbl_kconfig.h \
 	sbl_platform.h
 
 ifeq ($(PLATFORM_CASSINI_HW),1)
@@ -65,29 +68,27 @@ else
 SBL_PLATFORM_HDR := sw/sbl_platform.h
 endif
 
-UAPI_ETHERNET_HDRS = \
-	sbl_sbm_serdes.h \
-	$(UAPI_HDR_DIR)/sbl-abi.h \
-	$(UAPI_HDR_DIR)/sbl_serdes_defaults.h \
-	$(UAPI_HDR_DIR)/sbl_serdes.h \
-	$(UAPI_HDR_DIR)/sbl_sbm_constants.h \
-	$(UAPI_HDR_DIR)/sbl_counters.h \
-	$(UAPI_HDR_DIR)/sbl_cassini.h \
-	$(UAPI_HDR_DIR)/sbl_serdes_map.h \
-	sbl_serdes_map_autogen.h \
-	$(HDR_DIR)/sbl_kconfig.h
+UAPI_ETHERNET_HDRS := $(UAPI_HDR_DIR)/sbl-abi.h
+UAPI_ETHERNET_HDRS += sbl_sbm_serdes.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_platform_config.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_serdes_defaults.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_serdes.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_sbm_constants.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_counters.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_cassini.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_serdes_map.h
+UAPI_ETHERNET_HDRS += $(UAPI_HDR_DIR)/sbl_serdes_map_init.h
 
-UNINSTALL_UAPI_ETHERNET_HDRS = \
-	sbl_sbm_serdes.h \
-	sbl-abi.h \
-	sbl_serdes_defaults.h \
-	sbl_serdes.h \
-	sbl_sbm_constants.h \
-	sbl_counters.h \
-	sbl_cassini.h \
-	sbl_serdes_map.h \
-	sbl_serdes_map_autogen.h \
-	sbl_kconfig.h
+UNINSTALL_UAPI_ETHERNET_HDRS := sbl-abi.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_sbm_serdes.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_platform_config.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_serdes_defaults.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_serdes.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_sbm_constants.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_counters.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_cassini.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_serdes_map.h
+UNINSTALL_UAPI_ETHERNET_HDRS += sbl_serdes_map_init.h
 
 ifdef PLATFORM_ROSETTA_HW
 KCPPFLAGS      += -I$(STAGING_DIR)/usr/include
@@ -149,13 +150,18 @@ stage_install: modules sbldrv.pc
 	$(MAKE_KNL) modules_install
 	$(INSTALL) -m 644 Module.symvers $(STAGING_DIR)/lib/modules/$(KNL_REL)/module.symvers.sbl
 	$(INSTALL) -d $(STAGING_DIR)/usr/include/linux/hpe/sbl
+	$(INSTALL) -d $(KERNEL_LINUX_HDR_DIR)
 	for hdr in $(INSTALL_LINUX_HDRS); do \
 	$(INSTALL) -m 644 $$hdr $(STAGING_DIR)/usr/include/linux/hpe/sbl; \
+	$(INSTALL) -m 644 $$hdr $(KERNEL_LINUX_HDR_DIR); \
 	done
 	$(INSTALL) -m 644 $(SBL_PLATFORM_HDR) $(STAGING_DIR)/usr/include/linux/hpe/sbl/sbl_platform.h
-	$(INSTALL) -d $(STAGING_DIR)/usr/include/uapi/ethernet
+	$(INSTALL) -m 644 $(SBL_PLATFORM_HDR) $(KERNEL_LINUX_HDR_DIR)/sbl_platform.h
+	$(INSTALL) -d $(USER_UAPI_ETHERNET_DIR)
+	$(INSTALL) -d $(KERNEL_INCLUDE_ETHERNET_DIR)
 	for hdr in $(UAPI_ETHERNET_HDRS); do \
-	$(INSTALL) -m 644 $$hdr $(STAGING_DIR)/usr/include/uapi/ethernet; \
+	$(INSTALL) -m 644 $$hdr $(USER_UAPI_ETHERNET_DIR); \
+	$(INSTALL) -m 644 $$hdr $(KERNEL_INCLUDE_ETHERNET_DIR); \
 	done
 	$(INSTALL) -D -m 644 sbldrv.pc $(PKGCONFIG_DIR)/sbldrv.pc
 

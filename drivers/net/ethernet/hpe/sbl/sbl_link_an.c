@@ -250,10 +250,7 @@ static int sbl_an_pml_setup(struct sbl_inst *sbl, int port_num)
 	val64 = SBL_PML_CFG_PCS_AUTONEG_TIMERS_DFLT;
 	/* disable fault timeout by setting it to its max value  */
 	val64 = SBL_PML_CFG_PCS_AUTONEG_TIMERS_LINK_FAIL_INHIBIT_TIMER_MAX_UPDATE(val64, 0xffffffffULL);
-#ifdef CONFIG_SBL_FAST_AUTONEG
-	/* for emulator reduce waiting time before start */
-	val64 = SBL_PML_CFG_PCS_AUTONEG_TIMERS_BREAK_LINK_TIMER_MAX_UPDATE(val64, 100000ULL);
-#endif
+
 	sbl_write64(sbl, base|SBL_PML_CFG_PCS_AUTONEG_TIMERS_OFFSET, val64);
 
 	/* clear err flags */
