@@ -89,8 +89,8 @@ struct sbl_instance_attr {
 	char  inst_name[10];                   /**< instance name  */
 	char  eth_if_name[10];                 /**< interface name */
 
-	char  *sbm_fw_fname;                   /**< sbus master fw file name */
-	char  *serdes_fw_fname;                /**< serdes fw file name */
+	__u64 sbm_fw_fname;                   /**< sbus master fw file name */
+	__u64 serdes_fw_fname;                /**< serdes fw file name */
 
 	__u32 rx_phase_slip_cnt;               /**< phase slip */
 
@@ -114,8 +114,8 @@ struct sbl_instance_attr {
 #define SBL_INSTANCE_ATTR_INITIALIZER \
 	{ \
 		.magic = SBL_INSTANCE_ATTR_MAGIC, \
-		.sbm_fw_fname = SBL_FW_DEFAULT_SBM_FNAME, \
-		.serdes_fw_fname = SBL_FW_DEFAULT_SERDES_FNAME, \
+		.sbm_fw_fname = 0, \
+		.serdes_fw_fname = 0, \
 		.inst_name = {0}, \
 		.eth_if_name = {0}, \
 		.rx_phase_slip_cnt = SBL_DFLT_RX_PHASE_SLIP_CNT, \
@@ -138,8 +138,8 @@ struct sbl_instance_attr {
 static inline void sbl_instance_attr_initializer(struct sbl_instance_attr *attr)
 {
 	attr->magic = SBL_INSTANCE_ATTR_MAGIC;
-	attr->sbm_fw_fname = SBL_FW_DEFAULT_SBM_FNAME;
-	attr->serdes_fw_fname = SBL_FW_DEFAULT_SERDES_FNAME;
+	attr->sbm_fw_fname = 0;
+	attr->serdes_fw_fname = 0;
 	attr->rx_phase_slip_cnt = SBL_DFLT_RX_PHASE_SLIP_CNT;
 	attr->sbus_op_flags_slow = SBL_DFLT_SBUS_OP_FLAGS_SLOW;
 	attr->sbus_op_flags_fast = SBL_DFLT_SBUS_OP_FLAGS_FAST;
@@ -517,20 +517,6 @@ struct sbl_base_link_attr {
 
 	/* electrical or optical exclusive configuration */
 	__u32 config_target;             /**< PEC or AOC valid */
-	union {
-		struct {
-			/* auto negotiation */
-			__u32 an_mode;                 /**< Requested autonegotiate mode */
-			__u32 an_retry_timeout;        /**< Timeout for an AN attempt to complete before retrying (s) */
-			__u32 an_max_retry;            /**< Max number of retries before failing */
-		} pec;
-		struct {
-			/* optical transceiver locking delay */
-			__u32 optical_lock_delay;      /**< time to wait for lock (ms) */
-			__u32 optical_lock_interval;   /**< wakeup interval (ms) */
-			__u32 reserved;                /**< unused */
-		} aoc;
-	};
 
 	/* link partner detection */
 	__u32 lpd_timeout;               /**< timeout for a lp detection attempt to complete before retrying (s) */
@@ -564,6 +550,22 @@ struct sbl_base_link_attr {
 		__u32 rl_max_duration;   /**< Rate limiter recovery time per window */
 		__u32 rl_window_size;    /**< Rate limiter window size */
 	} pml_recovery;
+	union {
+		struct {
+			/* auto negotiation */
+			__u32 an_mode;                 /**< Requested autonegotiate mode */
+			__u32 an_retry_timeout;        /**< Timeout for an AN attempt to complete before retrying (s) */
+			__u32 an_max_retry;            /**< Max number of retries before failing */
+			__u32 pad;
+		} pec;
+		struct {
+			/* optical transceiver locking delay */
+			__u32 optical_lock_delay;      /**< time to wait for lock (ms) */
+			__u32 optical_lock_interval;   /**< wakeup interval (ms) */
+			__u32 reserved;                /**< unused */
+			__u32 pad2;
+		} aoc;
+	};
 };
 
 

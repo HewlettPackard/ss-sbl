@@ -11,12 +11,13 @@
 
 #include <uapi/ethernet/sbl-abi.h>
 #include <uapi/ethernet/sbl_counters.h>
+#include <uapi/ethernet/sbl_serdes.h>
 
 #include "sbl_platform.h"
 
 #define SBL_VERSION_MAJOR		      3
 #define SBL_VERSION_MINOR		     22
-#define SBL_VERSION_INC			     24
+#define SBL_VERSION_INC			     25
 
 #define SBL_MAGIC		     0x6273696c  /* sbli */
 #define SBL_INIT_ATTR_MAGIC	     0x62736965  /* sbla */
@@ -34,6 +35,14 @@ struct sbl_tuning_params;
 struct sbl_sc_values;
 struct sbl_serdes_config;
 
+u64 sbl_create_tp_hash0(u8 link_partner_mask,
+			u8 loopback_mode_mask,
+			u8 tuning_pattern_mask,
+			u8 link_mode_mask,
+			u8 media_type_mask,
+			u16 media_vendor_mask);
+
+u64 sbl_create_tp_hash1(u64 media_len_mask);
 
 /* Reasons for taking the link down asynchronously */
 enum sbl_link_down_origin {

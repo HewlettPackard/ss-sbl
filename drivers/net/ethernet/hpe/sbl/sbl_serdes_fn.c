@@ -7,6 +7,7 @@
 #include <linux/delay.h>
 #include <linux/slab.h>
 
+#include <uapi/ethernet/sbl_serdes.h>
 #include <linux/hpe/sbl/sbl.h>
 #include <uapi/ethernet/sbl_platform_config.h>
 #include <linux/hpe/sbl/sbl_test.h>
@@ -24,6 +25,71 @@
 #include "sbl_internal.h"
 #include "sbl_config_list.h"
 #include "sbl_pml_fn.h"
+
+/*
+ * Function to generate a hash of the given state configuration.
+ * The function can be used to create either match values or match masks
+ *     hash0:
+ *     link_partner:   0x00000000000000ff
+ *     loopback_mode:  0x000000000000ff00
+ *     tuning_pattern: 0x0000000000ff0000
+ *     link_mode:      0x00000000ff000000
+ *     media_type:     0x000000ff00000000
+ *     media_vendor:   0x00ffff0000000000
+ *     hash1:
+ *     media_len:      0xffffffffffffffff
+ *     e.g. If the configuration applies for all LPs and TPs, and for LB off,
+ *          LM of BJ_100, 1m copper cables for all vendors, then set the
+ *          following:
+ *     hash0 = 0x00ff010201ff04ff
+ *     hash1 = 0x0000000000000020
+ *
+ */
+u64 sbl_create_tp_hash0(u8 link_partner_mask,
+			u8 loopback_mode_mask,
+			u8 tuning_pattern_mask,
+			u8 link_mode_mask,
+			u8 media_type_mask,
+			u16 media_vendor_mask)
+{
+	u64 hash = 0;
+
+	SBL_TPH_LP_SET(hash, link_partner_mask);
+	SBL_TPH_LB_SET(hash, loopback_mode_mask);
+	SBL_TPH_TP_SET(hash, tuning_pattern_mask);
+	SBL_TPH_LM_SET(hash, link_mode_mask);
+	SBL_TPH_MT_SET(hash, media_type_mask);
+	SBL_TPH_MV_SET(hash, media_vendor_mask);
+
+	return hash;
+}
+EXPORT_SYMBOL(sbl_create_tp_hash0);
+
+u64 sbl_create_tp_hash1(__u64 media_len_mask)
+{
+	u64 hash = 0;
+
+	SBL_TPH_ML_SET(hash, media_len_mask);
+
+	return hash;
+}
+EXPORT_SYMBOL(sbl_create_tp_hash1);
+
+static const char *sbl_sbm_fw_filename(const struct sbl_inst *sbl)
+{
+	if (!sbl->iattr.sbm_fw_fname)
+		return SBL_FW_DEFAULT_SBM_FNAME;
+
+	return (const char *)(uintptr_t)sbl->iattr.sbm_fw_fname;
+}
+
+static const char *sbl_serdes_fw_filename(const struct sbl_inst *sbl)
+{
+	if (!sbl->iattr.serdes_fw_fname)
+		return SBL_FW_DEFAULT_SERDES_FNAME;
+
+	return (const char *)(uintptr_t)sbl->iattr.serdes_fw_fname;
+}
 
 static void sbl_send_serdes_fw_corruption_alert(struct sbl_inst *sbl, int port, int serdes)
 {
@@ -390,12 +456,12 @@ static bool sbl_is_retune(struct sbl_inst *sbl, int port_num)
 }
 
 /* Parse the vers string into rev and build */
-static int sbl_parse_version_string(struct sbl_inst *sbl, char *fw_fname,
+static int sbl_parse_version_string(struct sbl_inst *sbl, const char *fw_fname,
 				    int *fw_rev, int *fw_build)
 {
 	char  rev_str[SBL_MAX_STR_LEN];
 	char  build_str[SBL_MAX_STR_LEN];
-	char  *p;
+	const char  *p;
 	int err;
 
 	p = strstr(fw_fname, ".");
@@ -481,11 +547,11 @@ int sbl_sbm_firmware_flash_ring(struct sbl_inst *sbl, int first_ring,
 		return -EINVAL;
 	}
 
-	err = sbl_parse_version_string(sbl, sbl->iattr.sbm_fw_fname,
-					    &fw_rev, &fw_build);
+	err = sbl_parse_version_string(sbl, sbl_sbm_fw_filename(sbl),
+				       &fw_rev, &fw_build);
 	if (err) {
 		sbl_dev_err(sbl->dev, "Failed to parse version string %s [%d]",
-			sbl->iattr.sbm_fw_fname, err);
+			    sbl_sbm_fw_filename(sbl), err);
 		return err;
 	}
 
@@ -499,7 +565,7 @@ int sbl_sbm_firmware_flash_ring(struct sbl_inst *sbl, int first_ring,
 
 		if (flash_needed || force) {
 			if (!fw_requested) {
-				err = request_firmware(&fw, sbl->iattr.sbm_fw_fname,
+				err = request_firmware(&fw, sbl_sbm_fw_filename(sbl),
 						       sbl->dev);
 				if (err) {
 					sbl_dev_err(sbl->dev, "firmware request failed [%d]", err);
@@ -589,12 +655,12 @@ int sbl_serdes_firmware_flash_safe(struct sbl_inst *sbl, int port_num,
 	/* Now, validate the SerDes FW - this also validates
 	 * SPICO interrupts are working correctly.
 	 */
-	rc = sbl_parse_version_string(sbl, sbl->iattr.serdes_fw_fname,
-					&fw_rev, &fw_build);
+	rc = sbl_parse_version_string(sbl, sbl_serdes_fw_filename(sbl),
+				      &fw_rev, &fw_build);
 	if (rc) {
 		sbl_dev_err(sbl->dev,
-			"Failed to parse version string %s [%d]",
-			sbl->iattr.sbm_fw_fname, rc);
+			    "Failed to parse version string %s [%d]",
+			    sbl_serdes_fw_filename(sbl), rc);
 		return rc;
 	}
 	if (sbl_validate_serdes_fw_vers(sbl, port_num, serdes,
@@ -605,12 +671,12 @@ int sbl_serdes_firmware_flash_safe(struct sbl_inst *sbl, int port_num,
 	/* Finally, validate the SBM FW - this also validates
 	 * Sbus reads/writes are working correctly.
 	 */
-	rc = sbl_parse_version_string(sbl, sbl->iattr.sbm_fw_fname,
-					   &fw_rev, &fw_build);
+	rc = sbl_parse_version_string(sbl, sbl_sbm_fw_filename(sbl),
+				      &fw_rev, &fw_build);
 	if (rc) {
 		sbl_dev_err(sbl->dev,
-			"Failed to parse version string %s [%d]",
-			sbl->iattr.sbm_fw_fname, rc);
+			    "Failed to parse version string %s [%d]",
+			    sbl_sbm_fw_filename(sbl), rc);
 		return rc;
 	}
 	if (sbl_validate_sbm_fw_vers(sbl, sbus_ring, fw_rev,
@@ -699,7 +765,7 @@ int sbl_serdes_firmware_flash_safe(struct sbl_inst *sbl, int port_num,
 				 port_num, sbus_addr, result);
 		}
 
-		rc = request_firmware(&fw, sbl->iattr.sbm_fw_fname, sbl->dev);
+		rc = request_firmware(&fw, sbl_sbm_fw_filename(sbl), sbl->dev);
 		if (rc != 0) {
 			sbl_dev_err(sbl->dev, "firmware request failed [%d]", rc);
 		} else {
@@ -767,12 +833,12 @@ int sbl_serdes_firmware_flash(struct sbl_inst *sbl, int port_num, bool force)
 	}
 
 	if (!force) {
-		err = sbl_parse_version_string(sbl, sbl->iattr.serdes_fw_fname,
-						    &fw_rev, &fw_build);
+		err = sbl_parse_version_string(sbl, sbl_serdes_fw_filename(sbl),
+					       &fw_rev, &fw_build);
 		if (err) {
 			sbl_dev_err(sbl->dev,
-				"Failed to parse version string %s [%d]",
-				sbl->iattr.serdes_fw_fname, err);
+				    "Failed to parse version string %s [%d]",
+				    sbl_serdes_fw_filename(sbl), err);
 			goto out;
 		}
 
@@ -805,10 +871,9 @@ int sbl_serdes_firmware_flash(struct sbl_inst *sbl, int port_num, bool force)
 	}
 
 	if (flash_needed) {
-		err = request_firmware(&fw, sbl->iattr.serdes_fw_fname, sbl->dev);
+		err = request_firmware(&fw, sbl_serdes_fw_filename(sbl), sbl->dev);
 		if (err) {
-			sbl_dev_err(sbl->dev, "firmware request failed [%d]",
-				err);
+			sbl_dev_err(sbl->dev, "firmware request failed [%d]", err);
 			goto out;
 		}
 
