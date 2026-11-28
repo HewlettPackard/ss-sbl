@@ -1,4 +1,4 @@
-@Library(['dst-shared@master', 'scimage-jenkins-library@main']) _
+@Library(['dst-shared-2@master', 'scimage-jenkins-library@main']) _
 
 import com.cray.scimage.SCImageProject
 import org.jenkinsci.plugins.workflow.cps.CpsScript
